@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+/* NHS colour palette. Each colour becomes Tailwind classes, e.g. bg-nhs-blue, text-nhs-red. */
+@theme {
+  --color-nhs-blue: #005eb8;
+  --color-nhs-dark-blue: #003087;
+  --color-nhs-text: #212b32;
+  --color-nhs-secondary: #4c6272;
+  --color-nhs-border: #d8dde0;
+  --color-nhs-pale: #f0f4f5;
+  --color-nhs-green: #007f3b;
+  --color-nhs-red: #d5281b;
+  --color-nhs-yellow: #ffeb3b;
+  --font-sans: Arial, Helvetica, sans-serif;
+}
+
+body {
+  @apply bg-nhs-pale text-nhs-text;
+}
