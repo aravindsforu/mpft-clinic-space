@@ -74,7 +74,18 @@ In development, emails are not sent. They are written as `.eml` files to `src/Cl
 
 To see it working: sign in as the admin, accept or reject a request, then open the newest file in that folder.
 
-## Screenshots
+## UI screens
+
+The interface follows the look of the NHS design system: NHS blue header, large touch-friendly form controls, a visible yellow focus outline for keyboard users, and status tags that use an icon and text as well as colour. It uses the Source Sans 3 font and Lucide icons, both bundled with the app.
+
+| Screen | Who | What it does |
+|---|---|---|
+| Sign in | Everyone | Email and password, with a short explanation of the service |
+| My requests | Requester | Their own requests with the status of each |
+| New request | Requester | The request form, with Region → Site → Building selects and the terms |
+| Terms and conditions | Requester | Placeholder terms; must be opened before a request can be submitted |
+| Request details | Both | Every detail of one request; admins also get the decision panel |
+| All requests | Administrator | Every request, with search, status filter and sort |
 
 Captured from the running app using the demo accounts above.
 
@@ -105,6 +116,91 @@ Captured from the running app using the demo accounts above.
 **Email notification** (the `.eml` file written for that decision)
 
 ![Acceptance email sent to the requester](docs/screenshots/08-email.png)
+
+## Design diagrams
+
+The main diagrams are below. GitHub draws them from the Mermaid text. The full set, including the sign-in, create-request and decision sequences and the table of who can call each endpoint, is in [docs/02-design-diagrams.md](docs/02-design-diagrams.md).
+
+**Architecture**
+
+```mermaid
+flowchart LR
+    subgraph Browser
+        UI["React + TypeScript<br/>Tailwind CSS"]
+    end
+
+    subgraph API["ASP.NET Core API (.NET 10)"]
+        direction TB
+        EP["Endpoints<br/>/api/auth, /api/requests,<br/>/api/admin, /api/locations"]
+        SEC["Security<br/>cookie auth, roles,<br/>CSRF check, rate limit"]
+        SVC["Services<br/>RequestService, LocationService,<br/>RequestNotifier"]
+        DATA["EF Core<br/>ClinicSpaceDbContext<br/>+ DatabaseSeeder"]
+        EP --> SEC
+        EP --> SVC
+        SVC --> DATA
+    end
+
+    DB[("SQL Server<br/>database: ClinicSpace")]
+    MAIL["Email<br/>.eml files in App_Data/emails<br/>(or SMTP)"]
+
+    UI -- "fetch /api/... (JSON)<br/>auth cookie + X-XSRF-TOKEN" --> EP
+    DATA --> DB
+    SVC --> MAIL
+```
+
+**Data model** (main columns; the full version is in the docs)
+
+```mermaid
+erDiagram
+    REGION ||--o{ SITE : has
+    SITE ||--o{ BUILDING : has
+    BUILDING ||--o{ CLINIC_SPACE_REQUEST : "requested at"
+    USER ||--o{ CLINIC_SPACE_REQUEST : raises
+    USER |o--o{ CLINIC_SPACE_REQUEST : decides
+
+    USER {
+        int Id PK
+        nvarchar Email "unique, used to sign in"
+        nvarchar PasswordHash "PBKDF2"
+        nvarchar Role "Requester or Admin"
+    }
+    CLINIC_SPACE_REQUEST {
+        int Id PK "shown as CSR-00001"
+        int RequesterId FK
+        int BuildingId FK
+        datetime2 StartLocal "UK time"
+        datetime2 EndLocal "after start"
+        nvarchar Status "Submitted, Accepted, Rejected"
+        int DecidedById FK "nullable"
+        nvarchar DecisionComment "required on reject"
+    }
+```
+
+**Request status**
+
+```mermaid
+stateDiagram-v2
+    [*] --> Submitted : requester submits
+    Submitted --> Accepted : admin accepts (comment optional)
+    Submitted --> Rejected : admin rejects (reason required)
+    Accepted --> [*]
+    Rejected --> [*]
+```
+
+**Screens and navigation**
+
+```mermaid
+flowchart LR
+    L["Sign in"] -->|Requester| MR["My requests"]
+    L -->|Admin| AL["All requests<br/>search / filter / sort"]
+    MR --> NR["New request form"]
+    NR -->|submitted| RD["Request details<br/>(own requests only)"]
+    MR --> RD
+    NR <-->|"opens terms / Back<br/>(answers kept)"| T["Terms and conditions"]
+    AL --> AR["Request details<br/>+ Make a decision panel"]
+    AR -->|"Accept / Reject"| AR
+    AR -. email .-> M[("Email to requester<br/>.eml file")]
+```
 
 ## Design and security
 

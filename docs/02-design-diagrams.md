@@ -17,7 +17,7 @@ flowchart LR
         EP["Endpoints<br/>/api/auth, /api/requests,<br/>/api/admin, /api/locations"]
         SEC["Security<br/>cookie auth, roles,<br/>CSRF check, rate limit"]
         SVC["Services<br/>RequestService, LocationService,<br/>RequestNotifier"]
-        DATA["EF Core<br/>ClinicSpaceDbContext"]
+        DATA["EF Core<br/>ClinicSpaceDbContext<br/>+ DatabaseSeeder"]
         EP --> SEC
         EP --> SVC
         SVC --> DATA
@@ -32,6 +32,8 @@ flowchart LR
 ```
 
 In development, Vite serves React on port 5173 and forwards `/api` calls to the API on port 5264. For a release, `npm run build` copies the React files into the API's `wwwroot`, so one `dotnet run` serves everything from a single address.
+
+On start-up in Development, the database is migrated and `DatabaseSeeder` loads the supplied location and user data from CSV, plus eight sample requests if the database has none yet.
 
 ## 2. Project structure
 
@@ -168,7 +170,10 @@ sequenceDiagram
     R->>A: GET /api/locations/regions/{id}/sites
     U->>R: picks site
     R->>A: GET /api/locations/sites/{id}/buildings
-    U->>R: fills in the rest, ticks T&Cs, submits
+    U->>R: fills in the rest (sink and couch start as No)
+    U->>R: opens the terms page, comes back (answers kept), ticks the box
+    Note over R: Submit is enabled only once the terms<br/>have been opened AND the box is ticked
+    U->>R: submits
     R->>R: client-side checks (required fields, end after start)
     R->>A: POST /api/requests
     A->>A: field validation
@@ -177,7 +182,7 @@ sequenceDiagram
     S->>S: start in future? T&Cs accepted?
     alt problems found
         A-->>R: 400 with errors per field
-        R-->>U: error summary + message on each field
+        R-->>U: message on each field, focus moves to the first one
     else all good
         S->>D: INSERT, status = Submitted
         A-->>R: 201 Created
@@ -219,15 +224,17 @@ sequenceDiagram
 ```mermaid
 flowchart LR
     L["Sign in"] -->|Requester| MR["My requests"]
-    L -->|Admin| AL["All requests<br/>filter / search / sort"]
+    L -->|Admin| AL["All requests<br/>search / filter / sort"]
     MR --> NR["New request form"]
-    NR -->|submitted| RD["Request details"]
+    NR -->|submitted| RD["Request details<br/>(own requests only)"]
     MR --> RD
-    AL --> AR["Review request<br/>Accept / Reject"]
-    AR -->|decided| AR
-    MR -.-> T["Terms and conditions"]
-    NR -.-> T
+    NR <-->|"opens terms / Back<br/>(answers kept)"| T["Terms and conditions"]
+    AL --> AR["Request details<br/>+ Make a decision panel"]
+    AR -->|"Accept / Reject"| AR
+    AR -. email .-> M[("Email to requester<br/>.eml file")]
 ```
+
+The same Request details page serves both roles: admins also see the **Make a decision** panel while the request is Submitted. The header shows the signed-in user's name and role (Requester or Administrator) on every page.
 
 ## 9. Who can call what
 
