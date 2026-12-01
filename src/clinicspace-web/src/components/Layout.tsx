@@ -2,7 +2,7 @@ import { Link, Outlet, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
 import { focusRing } from './styles'
 
-// The header and footer shown on every page. <Outlet /> is where the current page goes.
+// The header shown on every page. <Outlet /> is where the current page goes.
 export default function Layout() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
@@ -52,12 +52,6 @@ export default function Layout() {
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-8">
         <Outlet />
       </main>
-
-      <footer className="border-t border-nhs-border bg-white">
-        <div className="max-w-5xl mx-auto px-4 py-4 text-sm text-nhs-secondary">
-          Midlands Partnership University NHS Foundation Trust
-        </div>
-      </footer>
     </div>
   )
 }
