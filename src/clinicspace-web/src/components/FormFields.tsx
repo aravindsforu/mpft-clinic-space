@@ -4,6 +4,18 @@ import { errorGroup, errorMessage, hint, input, label } from './styles'
 
 // Small building blocks for forms, in the NHS style: label, optional hint,
 // then the error message in red, then the input. A field with an error gets a red bar on the left.
+// The hint and error are linked to the input with aria-describedby, so a screen reader
+// reads them out when the input gets focus.
+
+export function describedBy(id: string, hasHint?: boolean, hasError?: boolean) {
+  const ids = [hasHint ? `${id}-hint` : '', hasError ? `${id}-error` : ''].filter(Boolean).join(' ')
+  return ids || undefined
+}
+
+export function FieldError({ id, error }: { id: string; error?: string }) {
+  if (!error) return null
+  return <p id={`${id}-error`} className={errorMessage}><span className="sr-only">Error: </span>{error}</p>
+}
 
 function FieldWrapper(props: { id: string; label: string; hint?: string; error?: string; children: ReactNode }) {
   return (
@@ -11,8 +23,8 @@ function FieldWrapper(props: { id: string; label: string; hint?: string; error?:
       <label htmlFor={props.id} className={label}>
         {props.label}
       </label>
-      {props.hint && <p className={hint}>{props.hint}</p>}
-      {props.error && <p className={errorMessage}><span className="sr-only">Error: </span>{props.error}</p>}
+      {props.hint && <p id={`${props.id}-hint`} className={hint}>{props.hint}</p>}
+      <FieldError id={props.id} error={props.error} />
       {props.children}
     </div>
   )
@@ -37,6 +49,7 @@ export function TextField(props: {
         autoComplete={props.autoComplete}
         onChange={(e) => props.onChange(e.target.value)}
         aria-invalid={props.error ? true : undefined}
+        aria-describedby={describedBy(props.id, !!props.hint, !!props.error)}
         className={input + ' max-w-md' + (props.error ? ' nhs-input-error' : '')}
       />
     </FieldWrapper>
@@ -60,6 +73,7 @@ export function SelectField(props: {
         disabled={props.disabled}
         onChange={(e) => props.onChange(e.target.value)}
         aria-invalid={props.error ? true : undefined}
+        aria-describedby={describedBy(props.id, false, !!props.error)}
         className={input + ' max-w-md' + (props.error ? ' nhs-input-error' : '')}
       >
         <option value="">Choose…</option>
@@ -84,7 +98,7 @@ export function YesNoField(props: {
   return (
     <fieldset className={'mb-6 ' + (props.error ? errorGroup : '')}>
       <legend className={label}>{props.label}</legend>
-      {props.error && <p className={errorMessage}><span className="sr-only">Error: </span>{props.error}</p>}
+      <FieldError id={props.id} error={props.error} />
       <div className="flex gap-8">
         {(['yes', 'no'] as const).map((option) => (
           <label key={option} className="flex items-center gap-3 cursor-pointer">
@@ -95,6 +109,7 @@ export function YesNoField(props: {
               name={props.id}
               checked={props.value === option}
               onChange={() => props.onChange(option)}
+              aria-describedby={describedBy(props.id, false, !!props.error)}
               className="nhs-radio"
             />
             {option === 'yes' ? 'Yes' : 'No'}

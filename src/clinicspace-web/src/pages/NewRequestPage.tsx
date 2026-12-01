@@ -4,8 +4,8 @@ import { useAuth } from '../auth/AuthContext'
 import { api, ApiError, type FieldErrors } from '../api/client'
 import type { LookupItem, RequestDetail } from '../api/types'
 import ErrorSummary from '../components/ErrorSummary'
-import { SelectField, TextField, YesNoField } from '../components/FormFields'
-import { backLink, card, errorGroup, errorMessage, hint, input, label, link, primaryButton } from '../components/styles'
+import { describedBy, FieldError, SelectField, TextField, YesNoField } from '../components/FormFields'
+import { backLink, card, errorGroup, hint, input, label, link, primaryButton } from '../components/styles'
 
 // Everything the user types is kept as text until we send it.
 interface FormState {
@@ -213,13 +213,12 @@ export default function NewRequestPage() {
           <label htmlFor="additionalRequirements" className={label}>
             Anything else we need to know? (optional)
           </label>
-          <p className={hint}>Do not include any patient information.</p>
-          {errors.additionalRequirements && (
-            <p className={errorMessage}>{errors.additionalRequirements}</p>
-          )}
+          <p id="additionalRequirements-hint" className={hint}>Do not include any patient information.</p>
+          <FieldError id="additionalRequirements" error={errors.additionalRequirements} />
           <textarea id="additionalRequirements" rows={4} maxLength={2000}
             value={form.additionalRequirements}
             onChange={(e) => update('additionalRequirements', e.target.value)}
+            aria-describedby={describedBy('additionalRequirements', true, !!errors.additionalRequirements)}
             className={input + (errors.additionalRequirements ? ' nhs-input-error' : '')} />
         </div>
 
@@ -229,10 +228,11 @@ export default function NewRequestPage() {
             Read the <Link to="/terms" className={link}>terms and conditions</Link> for using clinic space.
             Your answers so far will be kept.
           </p>
-          {errors.termsAccepted && <p className={errorMessage}>{errors.termsAccepted}</p>}
+          <FieldError id="termsAccepted" error={errors.termsAccepted} />
           <label className="flex items-center gap-3 cursor-pointer">
             <input id="termsAccepted" type="checkbox" checked={form.termsAccepted}
               onChange={(e) => update('termsAccepted', e.target.checked)}
+              aria-describedby={describedBy('termsAccepted', false, !!errors.termsAccepted)}
               className="nhs-checkbox" />
             <span>I accept the terms and conditions</span>
           </label>
