@@ -41,8 +41,8 @@ export default function LoginPage() {
 
   return (
     <div className="max-w-md">
-      <h1 className="text-3xl font-bold mb-6">Sign in</h1>
-      <ErrorSummary errors={errors} />
+      <h1 className="mb-8">Sign in</h1>
+      <ErrorSummary errors={errors} title="You could not be signed in" />
       <form onSubmit={handleSubmit} noValidate className={card}>
         <TextField id="email" label="Email address" type="email" autoComplete="username"
           value={email} onChange={setEmail} error={errors.email} />

@@ -19,40 +19,40 @@ export default function MyRequestsPage() {
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-        <h1 className="text-3xl font-bold">My requests</h1>
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+        <h1>My requests</h1>
         <Link to="/requests/new" className={primaryButton}>New request</Link>
       </div>
 
-      {error && <p className="text-nhs-red font-semibold">{error}</p>}
+      {error && <p className="nhs-error-message">{error}</p>}
       {!requests && !error && <p>Loading…</p>}
       {requests?.length === 0 && <p>You haven't made any requests yet.</p>}
 
       {requests && requests.length > 0 && (
         <div className="overflow-x-auto bg-white border border-nhs-border">
-          <table className="w-full text-left">
-            <thead className="border-b-2 border-nhs-text">
+          <table className="nhs-table">
+            <thead>
               <tr>
-                <th className="p-3">Reference</th>
-                <th className="p-3">Location</th>
-                <th className="p-3">Start</th>
-                <th className="p-3">End</th>
-                <th className="p-3">Status</th>
+                <th>Reference</th>
+                <th>Location</th>
+                <th>Start</th>
+                <th>End</th>
+                <th>Status</th>
               </tr>
             </thead>
             <tbody>
               {requests.map((r) => (
-                <tr key={r.id} className="border-b border-nhs-border">
-                  <td className="p-3 whitespace-nowrap">
+                <tr key={r.id}>
+                  <td className="whitespace-nowrap">
                     <Link to={`/requests/${r.id}`} className={link}>{r.reference}</Link>
                   </td>
-                  <td className="p-3">
+                  <td>
                     {r.buildingName}
-                    <div className="text-sm text-nhs-secondary">{r.siteName}, {r.regionName}</div>
+                    <div className="text-base text-nhs-secondary">{r.siteName}, {r.regionName}</div>
                   </td>
-                  <td className="p-3">{formatLocal(r.startLocal)}</td>
-                  <td className="p-3">{formatLocal(r.endLocal)}</td>
-                  <td className="p-3"><StatusTag status={r.status} /></td>
+                  <td>{formatLocal(r.startLocal)}</td>
+                  <td>{formatLocal(r.endLocal)}</td>
+                  <td><StatusTag status={r.status} /></td>
                 </tr>
               ))}
             </tbody>

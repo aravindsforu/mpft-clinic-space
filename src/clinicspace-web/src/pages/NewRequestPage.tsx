@@ -5,7 +5,7 @@ import { api, ApiError, type FieldErrors } from '../api/client'
 import type { LookupItem, RequestDetail } from '../api/types'
 import ErrorSummary from '../components/ErrorSummary'
 import { SelectField, TextField, YesNoField } from '../components/FormFields'
-import { card, focusRing, link, primaryButton } from '../components/styles'
+import { backLink, card, errorGroup, errorMessage, hint, input, label, link, primaryButton } from '../components/styles'
 
 // Everything the user types is kept as text until we send it.
 interface FormState {
@@ -38,6 +38,28 @@ const emptyForm: FormState = {
   termsAccepted: false,
 }
 
+// The half-filled form is kept in this browser tab's session storage, so it survives
+// going to the terms and conditions page and coming back. It's cleared once submitted.
+const draftKey = 'clinicspace.newRequestDraft'
+
+function loadDraft(): FormState {
+  try {
+    const saved = sessionStorage.getItem(draftKey)
+    if (saved) return { ...emptyForm, ...JSON.parse(saved) }
+  } catch {
+    // Storage unavailable or unreadable: start with an empty form.
+  }
+  return emptyForm
+}
+
+function saveDraft(form: FormState) {
+  try { sessionStorage.setItem(draftKey, JSON.stringify(form)) } catch { /* ignore */ }
+}
+
+function clearDraft() {
+  try { sessionStorage.removeItem(draftKey) } catch { /* ignore */ }
+}
+
 // Quick checks in the browser. The API checks all of this again (and more).
 function validate(form: FormState): FieldErrors {
   const errors: FieldErrors = {}
@@ -66,7 +88,7 @@ function validate(form: FormState): FieldErrors {
 export default function NewRequestPage() {
   const { user } = useAuth()
   const navigate = useNavigate()
-  const [form, setForm] = useState<FormState>(emptyForm)
+  const [form, setForm] = useState<FormState>(loadDraft)
   const [errors, setErrors] = useState<FieldErrors>({})
   const [submitting, setSubmitting] = useState(false)
 
@@ -79,9 +101,15 @@ export default function NewRequestPage() {
     setForm((current) => ({ ...current, [field]: value }))
   }
 
-  // Load regions once when the page opens.
+  // Save the draft whenever the form changes.
+  useEffect(() => saveDraft(form), [form])
+
+  // Load regions once when the page opens. If a draft was restored, reload its sites and buildings too.
   useEffect(() => {
     api<LookupItem[]>('/api/locations/regions').then(setRegions)
+    const draft = loadDraft()
+    if (draft.regionId) api<LookupItem[]>(`/api/locations/regions/${draft.regionId}/sites`).then(setSites)
+    if (draft.siteId) api<LookupItem[]>(`/api/locations/sites/${draft.siteId}/buildings`).then(setBuildings)
   }, [])
 
   // Picking a region clears the site and building, then loads that region's sites.
@@ -124,6 +152,7 @@ export default function NewRequestPage() {
           termsAccepted: form.termsAccepted,
         },
       })
+      clearDraft()
       navigate(`/requests/${created.id}`, { state: { justSubmitted: true } })
     } catch (err) {
       if (err instanceof ApiError && Object.keys(err.fieldErrors).length > 0) setErrors(err.fieldErrors)
@@ -134,21 +163,21 @@ export default function NewRequestPage() {
     }
   }
 
-  const section = 'text-xl font-bold mt-2 mb-4'
+  const section = 'mt-2 mb-4'
 
   return (
     <div className="max-w-2xl">
-      <Link to="/requests" className={link}>Back to my requests</Link>
-      <h1 className="text-3xl font-bold my-6">Request clinic space</h1>
+      <Link to="/requests" className={backLink}>Back to my requests</Link>
+      <h1 className="mt-6 mb-8">Request clinic space</h1>
 
-      <ErrorSummary errors={errors} />
+      <ErrorSummary errors={errors} title="Your request could not be submitted" />
 
       <form onSubmit={handleSubmit} noValidate className={card}>
         <h2 className={section}>Your details</h2>
-        <dl className="mb-6 grid grid-cols-[8rem_1fr] gap-y-1">
-          <dt className="font-semibold">Name</dt>
+        <dl className="mb-8 grid grid-cols-[6rem_1fr] gap-y-1">
+          <dt className="font-bold">Name</dt>
           <dd>{user?.name}</dd>
-          <dt className="font-semibold">Email</dt>
+          <dt className="font-bold">Email</dt>
           <dd>{user?.email}</dd>
         </dl>
 
@@ -180,36 +209,41 @@ export default function NewRequestPage() {
         <YesNoField id="clinicalCouchRequired" label="Do you need a clinical couch?"
           value={form.clinicalCouchRequired} onChange={(v) => update('clinicalCouchRequired', v)} error={errors.clinicalCouchRequired} />
 
-        <div className="mb-5">
-          <label htmlFor="additionalRequirements" className="block font-semibold mb-1">
+        <div className={'mb-6 ' + (errors.additionalRequirements ? errorGroup : '')}>
+          <label htmlFor="additionalRequirements" className={label}>
             Anything else we need to know? (optional)
           </label>
-          <p className="text-sm text-nhs-secondary mb-1">Do not include any patient information.</p>
+          <p className={hint}>Do not include any patient information.</p>
           {errors.additionalRequirements && (
-            <p className="text-nhs-red font-semibold mb-1">{errors.additionalRequirements}</p>
+            <p className={errorMessage}>{errors.additionalRequirements}</p>
           )}
           <textarea id="additionalRequirements" rows={4} maxLength={2000}
             value={form.additionalRequirements}
             onChange={(e) => update('additionalRequirements', e.target.value)}
-            className={'block w-full border-2 border-nhs-text px-2 py-1.5 ' + focusRing} />
+            className={input + (errors.additionalRequirements ? ' nhs-input-error' : '')} />
         </div>
 
         <h2 className={section}>Terms and conditions</h2>
-        <div className={'mb-6 ' + (errors.termsAccepted ? 'border-l-4 border-nhs-red pl-3' : '')}>
-          {errors.termsAccepted && <p className="text-nhs-red font-semibold mb-1">{errors.termsAccepted}</p>}
-          <label className="flex items-start gap-3">
+        <div className={'mb-8 ' + (errors.termsAccepted ? errorGroup : '')}>
+          <p className="mb-4">
+            Read the <Link to="/terms" className={link}>terms and conditions</Link> for using clinic space.
+            Your answers so far will be kept.
+          </p>
+          {errors.termsAccepted && <p className={errorMessage}>{errors.termsAccepted}</p>}
+          <label className="flex items-center gap-3 cursor-pointer">
             <input id="termsAccepted" type="checkbox" checked={form.termsAccepted}
               onChange={(e) => update('termsAccepted', e.target.checked)}
-              className={'mt-1 h-5 w-5 ' + focusRing} />
-            <span>
-              I accept the{' '}
-              <Link to="/terms" target="_blank" className={link}>terms and conditions</Link>{' '}
-              for using clinic space
-            </span>
+              className="nhs-checkbox" />
+            <span>I accept the terms and conditions</span>
           </label>
         </div>
 
-        <button type="submit" disabled={submitting} className={primaryButton}>
+        {/* Submit stays disabled until the terms are accepted (FR-09). The API checks this again. */}
+        {!form.termsAccepted && (
+          <p id="submit-hint" className={hint}>Accept the terms and conditions to submit your request.</p>
+        )}
+        <button type="submit" disabled={submitting || !form.termsAccepted}
+          aria-describedby={!form.termsAccepted ? 'submit-hint' : undefined} className={primaryButton}>
           {submitting ? 'Submitting…' : 'Submit request'}
         </button>
       </form>

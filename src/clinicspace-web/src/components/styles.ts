@@ -1,16 +1,17 @@
-// Tailwind class lists used in more than one place.
+// Class names used in more than one place. The nhs-… classes are defined in index.css
+// and follow the NHS digital service manual.
 
-export const focusRing = 'focus:outline-none focus:ring-4 focus:ring-nhs-yellow'
+export const primaryButton = 'nhs-button'
+export const secondaryButton = 'nhs-button nhs-button-secondary'
+export const dangerButton = 'nhs-button nhs-button-warning'
 
-export const primaryButton =
-  'bg-nhs-green text-white font-semibold px-4 py-2 rounded hover:bg-green-800 disabled:opacity-60 ' + focusRing
+export const link = 'nhs-link'
+export const backLink = 'nhs-back-link'
 
-export const secondaryButton =
-  'bg-nhs-secondary text-white font-semibold px-4 py-2 rounded hover:bg-slate-700 disabled:opacity-60 ' + focusRing
+export const card = 'nhs-card'
 
-export const dangerButton =
-  'bg-nhs-red text-white font-semibold px-4 py-2 rounded hover:bg-red-800 disabled:opacity-60 ' + focusRing
-
-export const link = 'text-nhs-blue underline hover:text-nhs-dark-blue ' + focusRing
-
-export const card = 'bg-white border border-nhs-border rounded p-6'
+export const input = 'nhs-input'
+export const label = 'nhs-label'
+export const hint = 'nhs-hint'
+export const errorMessage = 'nhs-error-message'
+export const errorGroup = 'nhs-form-group-error'

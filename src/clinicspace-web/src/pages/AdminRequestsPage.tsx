@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { api } from '../api/client'
 import type { RequestSummary } from '../api/types'
 import StatusTag from '../components/StatusTag'
-import { focusRing, link, secondaryButton } from '../components/styles'
+import { card, input, label, link, secondaryButton } from '../components/styles'
 import { formatLocal, formatUtc } from '../format'
 
 export default function AdminRequestsPage() {
@@ -31,23 +31,21 @@ export default function AdminRequestsPage() {
     setSearch(searchText.trim())
   }
 
-  const control = 'border-2 border-nhs-text px-2 py-1.5 bg-white ' + focusRing
-
   return (
     <>
-      <h1 className="text-3xl font-bold mb-6">All requests</h1>
+      <h1 className="mb-8">All requests</h1>
 
-      <form onSubmit={handleSearch} className="flex flex-wrap items-end gap-4 mb-6 bg-white border border-nhs-border p-4">
+      <form onSubmit={handleSearch} className={card + ' flex flex-wrap items-end gap-x-6 gap-y-4 mb-8'}>
         <div>
-          <label htmlFor="search" className="block font-semibold mb-1">Search</label>
+          <label htmlFor="search" className={label}>Search</label>
           <input id="search" type="search" value={searchText} onChange={(e) => setSearchText(e.target.value)}
-            placeholder="Name, reference, cost code, location" className={control + ' w-72'} />
+            placeholder="Name, reference, cost code, location" className={input + ' w-72 max-w-full'} />
         </div>
-        <button type="submit" className={secondaryButton}>Search</button>
+        <button type="submit" className={secondaryButton + ' !mb-0'}>Search</button>
 
         <div>
-          <label htmlFor="status" className="block font-semibold mb-1">Status</label>
-          <select id="status" value={status} onChange={(e) => setStatus(e.target.value)} className={control}>
+          <label htmlFor="status" className={label}>Status</label>
+          <select id="status" value={status} onChange={(e) => setStatus(e.target.value)} className={input}>
             <option value="">All</option>
             <option value="Submitted">Submitted</option>
             <option value="Accepted">Accepted</option>
@@ -56,8 +54,8 @@ export default function AdminRequestsPage() {
         </div>
 
         <div>
-          <label htmlFor="sort" className="block font-semibold mb-1">Sort by</label>
-          <select id="sort" value={sort} onChange={(e) => setSort(e.target.value)} className={control}>
+          <label htmlFor="sort" className={label}>Sort by</label>
+          <select id="sort" value={sort} onChange={(e) => setSort(e.target.value)} className={input}>
             <option value="NewestFirst">Newest first</option>
             <option value="OldestFirst">Oldest first</option>
             <option value="StartSoonest">Start date (soonest)</option>
@@ -65,37 +63,37 @@ export default function AdminRequestsPage() {
         </div>
       </form>
 
-      {error && <p className="text-nhs-red font-semibold">{error}</p>}
+      {error && <p className="nhs-error-message">{error}</p>}
       {!requests && !error && <p>Loading…</p>}
       {requests?.length === 0 && <p>No requests match.</p>}
 
       {requests && requests.length > 0 && (
         <div className="overflow-x-auto bg-white border border-nhs-border">
-          <table className="w-full text-left">
-            <thead className="border-b-2 border-nhs-text">
+          <table className="nhs-table">
+            <thead>
               <tr>
-                <th className="p-3">Reference</th>
-                <th className="p-3">Requester</th>
-                <th className="p-3">Location</th>
-                <th className="p-3">Start</th>
-                <th className="p-3">Submitted</th>
-                <th className="p-3">Status</th>
+                <th>Reference</th>
+                <th>Requester</th>
+                <th>Location</th>
+                <th>Start</th>
+                <th>Submitted</th>
+                <th>Status</th>
               </tr>
             </thead>
             <tbody>
               {requests.map((r) => (
-                <tr key={r.id} className="border-b border-nhs-border">
-                  <td className="p-3 whitespace-nowrap">
+                <tr key={r.id}>
+                  <td className="whitespace-nowrap">
                     <Link to={`/requests/${r.id}`} className={link}>{r.reference}</Link>
                   </td>
-                  <td className="p-3">{r.requesterName}</td>
-                  <td className="p-3">
+                  <td>{r.requesterName}</td>
+                  <td>
                     {r.buildingName}
-                    <div className="text-sm text-nhs-secondary">{r.siteName}, {r.regionName}</div>
+                    <div className="text-base text-nhs-secondary">{r.siteName}, {r.regionName}</div>
                   </td>
-                  <td className="p-3">{formatLocal(r.startLocal)}</td>
-                  <td className="p-3">{formatUtc(r.createdAtUtc)}</td>
-                  <td className="p-3"><StatusTag status={r.status} /></td>
+                  <td>{formatLocal(r.startLocal)}</td>
+                  <td>{formatUtc(r.createdAtUtc)}</td>
+                  <td><StatusTag status={r.status} /></td>
                 </tr>
               ))}
             </tbody>

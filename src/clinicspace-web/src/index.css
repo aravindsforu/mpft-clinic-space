@@ -1,6 +1,10 @@
 @import "tailwindcss";
 
-/* NHS colour palette. Each colour becomes Tailwind classes, e.g. bg-nhs-blue, text-nhs-red. */
+/*
+  NHS identity, following the NHS digital service manual (service-manual.nhs.uk):
+  NHS colours, Frutiger/Arial type, the NHS type scale and NHS-style components.
+  Each --color-nhs-… line also becomes Tailwind classes, e.g. bg-nhs-blue, text-nhs-red.
+*/
 @theme {
   --color-nhs-blue: #005eb8;
   --color-nhs-dark-blue: #003087;
@@ -9,11 +13,220 @@
   --color-nhs-border: #d8dde0;
   --color-nhs-pale: #f0f4f5;
   --color-nhs-green: #007f3b;
+  --color-nhs-dark-green: #00401e;
   --color-nhs-red: #d5281b;
+  --color-nhs-dark-red: #6b140e;
   --color-nhs-yellow: #ffeb3b;
-  --font-sans: Arial, Helvetica, sans-serif;
+  --color-nhs-purple: #330072;
+
+  /*
+    The official NHS typeface is Frutiger, which is licensed and can't be bundled here.
+    Source Sans 3 is a free humanist sans-serif in the same style; Arial (the NHS fallback) is next in line.
+  */
+  --font-sans: "Source Sans 3 Variable", "Frutiger W01", Arial, sans-serif;
+
+  /* NHS "tablet" breakpoint (641px), available as the tablet: prefix. */
+  --breakpoint-tablet: 40.0625em;
 }
 
-body {
-  @apply bg-nhs-pale text-nhs-text;
+/* ---- Base typography: the NHS type scale, smaller on mobile and larger from tablet up ---- */
+@layer base {
+  body {
+    background-color: var(--color-nhs-pale);
+    color: var(--color-nhs-text);
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1 { font-size: 2rem;    line-height: 1.25; font-weight: 700; }
+  h2 { font-size: 1.5rem;  line-height: 1.33; font-weight: 700; }
+  h3 { font-size: 1.25rem; line-height: 1.4;  font-weight: 700; }
+
+  @media (min-width: 40.0625em) {
+    body { font-size: 1.1875rem; line-height: 1.47; }
+    h1 { font-size: 3rem;   line-height: 1.17; }
+    h2 { font-size: 2rem;   line-height: 1.25; }
+    h3 { font-size: 1.5rem; line-height: 1.33; }
+  }
+}
+
+/* ---- NHS components ---- */
+@layer components {
+  /* Links: blue and underlined. When focused: yellow highlight with a dark underline. */
+  .nhs-link {
+    color: var(--color-nhs-blue);
+    text-decoration: underline;
+    text-underline-offset: 0.1em;
+  }
+  .nhs-link:hover { color: var(--color-nhs-dark-blue); text-decoration: none; }
+
+  /* Back link, with a chevron in front. */
+  .nhs-back-link {
+    display: inline-block;
+    color: var(--color-nhs-blue);
+    font-size: 1rem;
+    text-decoration: underline;
+    text-underline-offset: 0.1em;
+  }
+  .nhs-back-link::before { content: "\2039"; display: inline-block; margin-right: 0.4em; font-weight: 700; }
+  .nhs-back-link:hover { color: var(--color-nhs-dark-blue); text-decoration: none; }
+
+  /* Links in the blue header: white, underlined on hover. */
+  .nhs-header-link { color: #fff; text-decoration: none; }
+  .nhs-header-link:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+
+  .nhs-link:focus-visible,
+  .nhs-back-link:focus-visible,
+  .nhs-header-link:focus-visible {
+    outline: 4px solid transparent;
+    background-color: var(--color-nhs-yellow);
+    box-shadow: 0 -2px var(--color-nhs-yellow), 0 4px var(--color-nhs-text);
+    color: var(--color-nhs-text);
+    text-decoration: none;
+  }
+
+  /* Buttons: solid colour with a darker edge underneath. Pressing moves the button down. */
+  .nhs-button {
+    display: inline-block;
+    position: relative;
+    top: 0;
+    border: 2px solid transparent;
+    border-radius: 4px;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+    line-height: 1.5;
+    text-align: center;
+    text-decoration: none;
+    color: #fff;
+    background-color: var(--color-nhs-green);
+    box-shadow: 0 4px 0 var(--color-nhs-dark-green);
+    cursor: pointer;
+    margin-bottom: 4px; /* room for the edge */
+  }
+  @media (min-width: 40.0625em) { .nhs-button { padding: 0.75rem 1rem; } }
+  .nhs-button:hover { background-color: #00662f; }
+  .nhs-button:active { top: 4px; box-shadow: none; background-color: var(--color-nhs-dark-green); }
+  .nhs-button:focus-visible {
+    outline: 4px solid transparent;
+    background-color: var(--color-nhs-yellow);
+    color: var(--color-nhs-text);
+    box-shadow: 0 4px 0 var(--color-nhs-text);
+  }
+  .nhs-button:disabled { opacity: 0.5; cursor: default; pointer-events: none; }
+
+  .nhs-button-secondary { background-color: var(--color-nhs-secondary); box-shadow: 0 4px 0 #263139; }
+  .nhs-button-secondary:hover { background-color: #384853; }
+  .nhs-button-secondary:active { background-color: #263139; }
+
+  .nhs-button-warning { background-color: var(--color-nhs-red); box-shadow: 0 4px 0 var(--color-nhs-dark-red); }
+  .nhs-button-warning:hover { background-color: #aa2016; }
+  .nhs-button-warning:active { background-color: var(--color-nhs-dark-red); }
+
+  /* Text inputs, selects and textareas. */
+  .nhs-input {
+    display: block;
+    width: 100%;
+    min-height: 2.5rem;
+    padding: 0.25rem 0.5rem;
+    border: 2px solid var(--color-nhs-secondary);
+    border-radius: 0;
+    background-color: #fff;
+    color: var(--color-nhs-text);
+  }
+  .nhs-input:focus {
+    outline: 4px solid var(--color-nhs-yellow);
+    outline-offset: 0;
+    border-color: var(--color-nhs-text);
+    box-shadow: inset 0 0 0 2px var(--color-nhs-text);
+  }
+  .nhs-input:disabled { background-color: var(--color-nhs-pale); color: var(--color-nhs-secondary); cursor: not-allowed; }
+  .nhs-input-error { border-color: var(--color-nhs-red); }
+
+  .nhs-label { display: block; margin-bottom: 0.25rem; }
+  .nhs-hint { color: var(--color-nhs-secondary); margin-bottom: 0.5rem; }
+  .nhs-error-message { color: var(--color-nhs-red); font-weight: 700; margin-bottom: 0.5rem; }
+
+  /* A question with an error gets a red bar down its left side. */
+  .nhs-form-group-error { border-left: 4px solid var(--color-nhs-red); padding-left: 1rem; }
+
+  /* Large (40px) NHS radios and checkboxes: easier to see and to tap. */
+  .nhs-radio,
+  .nhs-checkbox {
+    appearance: none;
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin: 0;
+    border: 2px solid var(--color-nhs-text);
+    background-color: #fff;
+    background-position: center;
+    background-repeat: no-repeat;
+    cursor: pointer;
+  }
+  .nhs-radio { border-radius: 50%; }
+  .nhs-radio:checked { background-image: radial-gradient(circle, var(--color-nhs-text) 0 0.6rem, transparent 0.65rem); }
+  .nhs-checkbox:checked {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M10 20l7 7 14-14' fill='none' stroke='%23212b32' stroke-width='5'/%3E%3C/svg%3E");
+  }
+  .nhs-radio:focus-visible,
+  .nhs-checkbox:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 4px var(--color-nhs-yellow), 0 0 0 8px var(--color-nhs-text);
+  }
+
+  /* White content panel. */
+  .nhs-card {
+    background-color: #fff;
+    border: 1px solid var(--color-nhs-border);
+    padding: 1.5rem 1rem;
+  }
+  @media (min-width: 40.0625em) { .nhs-card { padding: 2rem; } }
+
+  /* Error summary box at the top of a form. */
+  .nhs-error-summary {
+    border: 4px solid var(--color-nhs-red);
+    background-color: #fff;
+    padding: 1rem;
+    margin-bottom: 2rem;
+  }
+  @media (min-width: 40.0625em) { .nhs-error-summary { padding: 1.5rem; } }
+  .nhs-error-summary:focus {
+    outline: 4px solid var(--color-nhs-yellow);
+    outline-offset: 0;
+    box-shadow: 0 0 0 8px var(--color-nhs-text);
+  }
+  .nhs-error-summary a { color: var(--color-nhs-red); font-weight: 700; text-decoration: underline; }
+  .nhs-error-summary a:hover { color: var(--color-nhs-dark-red); }
+  .nhs-error-summary a:focus-visible {
+    outline: 4px solid transparent;
+    background-color: var(--color-nhs-yellow);
+    box-shadow: 0 -2px var(--color-nhs-yellow), 0 4px var(--color-nhs-text);
+    color: var(--color-nhs-text);
+    text-decoration: none;
+  }
+
+  /* Tables. */
+  .nhs-table { width: 100%; border-collapse: collapse; text-align: left; }
+  .nhs-table th { font-weight: 700; border-bottom: 2px solid var(--color-nhs-secondary); }
+  .nhs-table th,
+  .nhs-table td { padding: 0.75rem 1rem 0.75rem 0; vertical-align: top; }
+  .nhs-table th:first-child,
+  .nhs-table td:first-child { padding-left: 1rem; }
+  .nhs-table td { border-bottom: 1px solid var(--color-nhs-border); }
+
+  /* Status tags. */
+  .nhs-tag {
+    display: inline-block;
+    border: 1px solid;
+    padding: 0.125rem 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+  @media (min-width: 40.0625em) { .nhs-tag { font-size: 1rem; } }
+  .nhs-tag-blue  { color: #002f5c; background-color: #ccdff1; border-color: #002f5c; }
+  .nhs-tag-green { color: #00401e; background-color: #cce5d8; border-color: #00401e; }
+  .nhs-tag-red   { color: #6b140e; background-color: #f7d4d1; border-color: #6b140e; }
 }

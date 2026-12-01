@@ -1,20 +1,18 @@
 import type { ReactNode } from 'react'
 import type { LookupItem } from '../api/types'
-import { focusRing } from './styles'
+import { errorGroup, errorMessage, hint, input, label } from './styles'
 
-// Small building blocks for forms. Each field gets a label, an optional hint,
-// and shows its error message in red underneath the label.
-
-const inputClass = 'block w-full max-w-md border-2 px-2 py-1.5 bg-white ' + focusRing
+// Small building blocks for forms, in the NHS style: label, optional hint,
+// then the error message in red, then the input. A field with an error gets a red bar on the left.
 
 function FieldWrapper(props: { id: string; label: string; hint?: string; error?: string; children: ReactNode }) {
   return (
-    <div className={'mb-5 ' + (props.error ? 'border-l-4 border-nhs-red pl-3' : '')}>
-      <label htmlFor={props.id} className="block font-semibold mb-1">
+    <div className={'mb-6 ' + (props.error ? errorGroup : '')}>
+      <label htmlFor={props.id} className={label}>
         {props.label}
       </label>
-      {props.hint && <p className="text-sm text-nhs-secondary mb-1">{props.hint}</p>}
-      {props.error && <p className="text-nhs-red font-semibold mb-1">{props.error}</p>}
+      {props.hint && <p className={hint}>{props.hint}</p>}
+      {props.error && <p className={errorMessage}><span className="sr-only">Error: </span>{props.error}</p>}
       {props.children}
     </div>
   )
@@ -39,7 +37,7 @@ export function TextField(props: {
         autoComplete={props.autoComplete}
         onChange={(e) => props.onChange(e.target.value)}
         aria-invalid={props.error ? true : undefined}
-        className={inputClass + (props.error ? ' border-nhs-red' : ' border-nhs-text')}
+        className={input + ' max-w-md' + (props.error ? ' nhs-input-error' : '')}
       />
     </FieldWrapper>
   )
@@ -62,7 +60,7 @@ export function SelectField(props: {
         disabled={props.disabled}
         onChange={(e) => props.onChange(e.target.value)}
         aria-invalid={props.error ? true : undefined}
-        className={inputClass + ' disabled:bg-nhs-pale' + (props.error ? ' border-nhs-red' : ' border-nhs-text')}
+        className={input + ' max-w-md' + (props.error ? ' nhs-input-error' : '')}
       >
         <option value="">Choose…</option>
         {props.options.map((o) => (
@@ -84,12 +82,12 @@ export function YesNoField(props: {
   error?: string
 }) {
   return (
-    <fieldset className={'mb-5 ' + (props.error ? 'border-l-4 border-nhs-red pl-3' : '')}>
-      <legend className="font-semibold mb-1">{props.label}</legend>
-      {props.error && <p className="text-nhs-red font-semibold mb-1">{props.error}</p>}
-      <div className="flex gap-6">
+    <fieldset className={'mb-6 ' + (props.error ? errorGroup : '')}>
+      <legend className={label}>{props.label}</legend>
+      {props.error && <p className={errorMessage}><span className="sr-only">Error: </span>{props.error}</p>}
+      <div className="flex gap-8">
         {(['yes', 'no'] as const).map((option) => (
-          <label key={option} className="flex items-center gap-2">
+          <label key={option} className="flex items-center gap-3 cursor-pointer">
             <input
               // The first radio gets the field id, so the error summary link can jump to it.
               id={option === 'yes' ? props.id : undefined}
@@ -97,7 +95,7 @@ export function YesNoField(props: {
               name={props.id}
               checked={props.value === option}
               onChange={() => props.onChange(option)}
-              className={'h-5 w-5 ' + focusRing}
+              className="nhs-radio"
             />
             {option === 'yes' ? 'Yes' : 'No'}
           </label>
