@@ -1,9 +1,14 @@
+import { useEffect } from 'react'
 import { useNavigate } from 'react-router'
 import { backLink, card } from '../components/styles'
+import { markTermsViewed } from '../termsViewed'
 
 // Placeholder terms. The real wording would come from the Trust's estates team.
 export default function TermsPage() {
   const navigate = useNavigate()
+
+  // Opening this page counts as having seen the terms (needed before a request can be submitted).
+  useEffect(() => markTermsViewed(), [])
 
   // Go back to wherever the user came from (usually the new request form, which keeps their answers).
   // If they opened this page directly, there is no history, so go to the new request form instead.

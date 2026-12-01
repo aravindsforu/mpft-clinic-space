@@ -137,7 +137,7 @@ I used Claude (an AI assistant from Anthropic) throughout this exercise.
 - I used the app myself in the browser and inspected the data in SQL Server Management Studio.
 - Based on that testing, I asked for these changes:
   - Restyled the interface to follow the NHS design system, with a clearer font.
-  - Disabled **Submit request** until the terms are accepted, and added a Back link on the terms page that keeps the answers already entered.
+  - Disabled **Submit request** until the terms have been opened and accepted, and added a Back link on the terms page that keeps the answers already entered.
   - Showed validation messages only next to each field, instead of repeating them in a list at the top, and gave the remaining error box (wrong password, server errors) a specific heading.
   - Removed an unnecessary footer.
 

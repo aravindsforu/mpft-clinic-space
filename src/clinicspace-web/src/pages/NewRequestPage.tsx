@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
 import { api, ApiError, type FieldErrors } from '../api/client'
 import type { LookupItem, RequestDetail } from '../api/types'
-import { CalendarClock, ClipboardCheck, FileText, MapPin, User, Wallet } from 'lucide-react'
+import { CalendarClock, CircleCheck, ClipboardCheck, FileText, MapPin, User, Wallet } from 'lucide-react'
+import { clearTermsViewed, hasViewedTerms } from '../termsViewed'
 import ErrorSummary from '../components/ErrorSummary'
 import SectionHeading from '../components/SectionHeading'
 import { describedBy, FieldError, SelectField, TextField, YesNoField } from '../components/FormFields'
@@ -92,6 +93,8 @@ export default function NewRequestPage() {
   const { user } = useAuth()
   const navigate = useNavigate()
   const [form, setForm] = useState<FormState>(loadDraft)
+  // Set by the terms page when it is opened; read again each time this page loads.
+  const [termsViewed] = useState(hasViewedTerms)
   const [errors, setErrors] = useState<FieldErrors>({})
   const [submitting, setSubmitting] = useState(false)
 
@@ -156,6 +159,7 @@ export default function NewRequestPage() {
         },
       })
       clearDraft()
+      clearTermsViewed()
       navigate(`/requests/${created.id}`, { state: { justSubmitted: true } })
     } catch (err) {
       if (err instanceof ApiError && Object.keys(err.fieldErrors).length > 0) setErrors(err.fieldErrors)
@@ -167,6 +171,13 @@ export default function NewRequestPage() {
   }
 
   const divider = 'pt-6 border-t border-nhs-border'
+
+  // Submit needs both: the terms page opened, and the box ticked.
+  const canSubmit = termsViewed && form.termsAccepted
+  const submitHint = canSubmit ? ''
+    : !termsViewed && !form.termsAccepted ? 'Open the terms and conditions, then tick the box to submit your request.'
+    : !termsViewed ? 'Open the terms and conditions to submit your request.'
+    : 'Tick the box to accept the terms and conditions.'
 
   return (
     <div className="max-w-2xl">
@@ -231,6 +242,12 @@ export default function NewRequestPage() {
             Read the <Link to="/terms" className={link}>terms and conditions</Link> for using clinic space.
             Your answers so far will be kept.
           </p>
+          {termsViewed && (
+            <p className="mb-4 flex items-center gap-2 text-nhs-green font-bold">
+              <CircleCheck size={20} aria-hidden="true" />
+              You have opened the terms and conditions
+            </p>
+          )}
           <FieldError id="termsAccepted" error={errors.termsAccepted} />
           <label className="flex items-center gap-3 cursor-pointer">
             <input id="termsAccepted" type="checkbox" checked={form.termsAccepted}
@@ -241,12 +258,11 @@ export default function NewRequestPage() {
           </label>
         </div>
 
-        {/* Submit stays disabled until the terms are accepted (FR-09). The API checks this again. */}
-        {!form.termsAccepted && (
-          <p id="submit-hint" className={hint}>Accept the terms and conditions to submit your request.</p>
-        )}
-        <button type="submit" disabled={submitting || !form.termsAccepted}
-          aria-describedby={!form.termsAccepted ? 'submit-hint' : undefined} className={primaryButton}>
+        {/* Submit stays disabled until the terms have been opened AND accepted (FR-09).
+            The API checks acceptance again. */}
+        {submitHint && <p id="submit-hint" className={hint}>{submitHint}</p>}
+        <button type="submit" disabled={submitting || !canSubmit}
+          aria-describedby={submitHint ? 'submit-hint' : undefined} className={primaryButton}>
           {submitting ? 'Submitting…' : 'Submit request'}
         </button>
       </form>
