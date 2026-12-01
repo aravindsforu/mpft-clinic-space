@@ -87,7 +87,7 @@ export function SelectField(props: {
   )
 }
 
-// Yes / No radio buttons. Nothing is selected to start with, so the user has to choose.
+// Yes / No radio buttons. The starting value comes from the form (the new request form starts on No).
 export function YesNoField(props: {
   id: string
   label: string

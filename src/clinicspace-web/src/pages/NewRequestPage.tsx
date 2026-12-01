@@ -34,8 +34,9 @@ const emptyForm: FormState = {
   buildingId: '',
   startLocal: '',
   endLocal: '',
-  sinkRequired: '',
-  clinicalCouchRequired: '',
+  // Most rooms don't need a sink or couch, so both start as No. The user can change either to Yes.
+  sinkRequired: 'no',
+  clinicalCouchRequired: 'no',
   additionalRequirements: '',
   termsAccepted: false,
 }
