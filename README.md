@@ -266,6 +266,9 @@ I used Claude (an AI assistant from Anthropic) throughout this exercise.
   - Restyled the interface to follow the NHS design system, with a clearer font.
   - Disabled **Submit request** until the terms have been opened and accepted, and added a Back link on the terms page that keeps the answers already entered.
   - Showed validation messages only next to each field, instead of repeating them in a list at the top, and gave the remaining error box (wrong password, server errors) a specific heading.
-  - Removed an unnecessary footer.
+  - Set the sink and clinical couch answers to No by default.
+  - Added icons, a short explanation of the service on the sign-in page, and the user's role (Requester or Administrator) in the header.
+  - Changed the footer to show the Trust name without "NHS".
+  - Added sample requests for testing, and front-end tests for the form rules above.
 
 I can explain the design, code and trade-offs in the solution, including the parts Claude wrote.
