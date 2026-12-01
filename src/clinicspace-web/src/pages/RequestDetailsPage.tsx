@@ -3,6 +3,8 @@ import { Link, useLocation, useParams } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
 import { api, ApiError } from '../api/client'
 import type { DecisionResponse, RequestDetail } from '../api/types'
+import { Check, CircleCheck, FileText, Gavel, MailCheck, CircleExclamationPoint, X } from 'lucide-react'
+import SectionHeading from '../components/SectionHeading'
 import StatusTag from '../components/StatusTag'
 import { backLink, card, dangerButton, errorMessage, hint, input, label, primaryButton } from '../components/styles'
 import { formatLocal, formatUtc } from '../format'
@@ -44,15 +46,21 @@ export default function RequestDetailsPage() {
       </div>
 
       {justSubmitted && (
-        <div role="status" className="border-4 border-nhs-green bg-white p-4 tablet:p-6 mb-8">
-          <h2 className="text-xl tablet:text-2xl mb-1">Request submitted</h2>
-          <p>We'll email you when an administrator has made a decision.</p>
+        <div role="status" className="flex gap-4 border-4 border-nhs-green bg-white p-4 tablet:p-6 mb-8">
+          <CircleCheck size={36} className="shrink-0 text-nhs-green" aria-hidden="true" />
+          <div>
+            <h2 className="text-xl tablet:text-2xl mb-1">Request submitted</h2>
+            <p>We'll email you when an administrator has made a decision.</p>
+          </div>
         </div>
       )}
 
       {message && (
-        <div role="status" className={'border-4 bg-white p-4 mb-6 ' + (message.warning ? 'border-nhs-yellow' : 'border-nhs-green')}>
-          {message.text}
+        <div role="status" className={'flex items-center gap-3 border-4 bg-white p-4 mb-6 ' + (message.warning ? 'border-nhs-yellow' : 'border-nhs-green')}>
+          {message.warning
+            ? <CircleExclamationPoint size={28} className="shrink-0 text-nhs-text" aria-hidden="true" />
+            : <MailCheck size={28} className="shrink-0 text-nhs-green" aria-hidden="true" />}
+          <span>{message.text}</span>
         </div>
       )}
 
@@ -69,7 +77,7 @@ export default function RequestDetailsPage() {
       )}
 
       <section className={card + ' mb-6'}>
-        <h2 className="text-xl tablet:text-2xl mb-4">Request details</h2>
+        <SectionHeading icon={FileText}>Request details</SectionHeading>
         <dl>
           <div className={row}><dt className="font-bold">Requested by</dt><dd>{request.requesterName} ({request.requesterEmail})</dd></div>
           <div className={row}><dt className="font-bold">Location</dt><dd>{request.buildingName}, {request.siteName}, {request.regionName}</dd></div>
@@ -86,7 +94,7 @@ export default function RequestDetailsPage() {
 
       {request.status !== 'Submitted' && (
         <section className={card}>
-          <h2 className="text-xl tablet:text-2xl mb-4">Decision</h2>
+          <SectionHeading icon={Gavel}>Decision</SectionHeading>
           <dl>
             <div className={row}><dt className="font-bold">Outcome</dt><dd><StatusTag status={request.status} /></dd></div>
             <div className={row}><dt className="font-bold">Decided by</dt><dd>{request.decidedByName}</dd></div>
@@ -130,7 +138,7 @@ function DecisionPanel(props: { request: RequestDetail; onDecided: (result: Deci
 
   return (
     <section className={card + ' mb-6 border-l-8 border-l-nhs-blue'}>
-      <h2 className="text-xl tablet:text-2xl mb-4">Make a decision</h2>
+      <SectionHeading icon={Gavel}>Make a decision</SectionHeading>
       <label htmlFor="comment" className={label}>Comments</label>
       <p className={hint}>Optional when accepting. Required when rejecting. The requester will see this.</p>
       {error && <p role="alert" className={errorMessage}>{error}</p>}
@@ -138,8 +146,8 @@ function DecisionPanel(props: { request: RequestDetail; onDecided: (result: Deci
         onChange={(e) => setComment(e.target.value)}
         className={input + ' mb-6' + (error ? ' nhs-input-error' : '')} />
       <div className="flex gap-4">
-        <button type="button" disabled={saving} onClick={() => decide('Accepted')} className={primaryButton}>Accept</button>
-        <button type="button" disabled={saving} onClick={() => decide('Rejected')} className={dangerButton}>Reject</button>
+        <button type="button" disabled={saving} onClick={() => decide('Accepted')} className={primaryButton + ' inline-flex items-center gap-2'}><Check size={20} aria-hidden="true" />Accept</button>
+        <button type="button" disabled={saving} onClick={() => decide('Rejected')} className={dangerButton + ' inline-flex items-center gap-2'}><X size={20} aria-hidden="true" />Reject</button>
       </div>
     </section>
   )

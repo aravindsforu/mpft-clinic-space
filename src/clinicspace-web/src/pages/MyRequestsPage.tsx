@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { CirclePlus, ClipboardList } from 'lucide-react'
 import { Link } from 'react-router'
 import { api } from '../api/client'
 import type { RequestSummary } from '../api/types'
@@ -21,12 +22,18 @@ export default function MyRequestsPage() {
     <>
       <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
         <h1>My requests</h1>
-        <Link to="/requests/new" className={primaryButton}>New request</Link>
+        <Link to="/requests/new" className={primaryButton + ' inline-flex items-center gap-2'}><CirclePlus size={20} aria-hidden="true" />New request</Link>
       </div>
 
       {error && <p className="nhs-error-message">{error}</p>}
       {!requests && !error && <p>Loading…</p>}
-      {requests?.length === 0 && <p>You haven't made any requests yet.</p>}
+      {requests?.length === 0 && (
+        <div className="nhs-card flex flex-col items-center text-center gap-3 py-12">
+          <ClipboardList size={48} className="text-nhs-blue" aria-hidden="true" />
+          <p className="font-bold">You haven't made any requests yet</p>
+          <p className="text-nhs-secondary">Use New request to ask for a clinic room.</p>
+        </div>
+      )}
 
       {requests && requests.length > 0 && (
         <div className="overflow-x-auto bg-white border border-nhs-border">

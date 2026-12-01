@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { Inbox, Search } from 'lucide-react'
 import { Link } from 'react-router'
 import { api } from '../api/client'
 import type { RequestSummary } from '../api/types'
@@ -39,9 +40,9 @@ export default function AdminRequestsPage() {
         <div>
           <label htmlFor="search" className={label}>Search</label>
           <input id="search" type="search" value={searchText} onChange={(e) => setSearchText(e.target.value)}
-            placeholder="Name, reference, cost code, location" className={input + ' w-72 max-w-full'} />
+            placeholder="Name, reference or cost code" className={input + ' w-80 max-w-full'} />
         </div>
-        <button type="submit" className={secondaryButton + ' !mb-0'}>Search</button>
+        <button type="submit" className={secondaryButton + ' !mb-0 inline-flex items-center gap-2'}><Search size={20} aria-hidden="true" />Search</button>
 
         <div>
           <label htmlFor="status" className={label}>Status</label>
@@ -65,7 +66,13 @@ export default function AdminRequestsPage() {
 
       {error && <p className="nhs-error-message">{error}</p>}
       {!requests && !error && <p>Loading…</p>}
-      {requests?.length === 0 && <p>No requests match.</p>}
+      {requests?.length === 0 && (
+        <div className="nhs-card flex flex-col items-center text-center gap-3 py-12">
+          <Inbox size={48} className="text-nhs-blue" aria-hidden="true" />
+          <p className="font-bold">No requests match</p>
+          <p className="text-nhs-secondary">Try a different search or status.</p>
+        </div>
+      )}
 
       {requests && requests.length > 0 && (
         <div className="overflow-x-auto bg-white border border-nhs-border">

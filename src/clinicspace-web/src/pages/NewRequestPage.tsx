@@ -3,7 +3,9 @@ import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
 import { api, ApiError, type FieldErrors } from '../api/client'
 import type { LookupItem, RequestDetail } from '../api/types'
+import { CalendarClock, ClipboardCheck, FileText, MapPin, User, Wallet } from 'lucide-react'
 import ErrorSummary from '../components/ErrorSummary'
+import SectionHeading from '../components/SectionHeading'
 import { describedBy, FieldError, SelectField, TextField, YesNoField } from '../components/FormFields'
 import { backLink, card, errorGroup, hint, input, label, link, primaryButton } from '../components/styles'
 
@@ -163,7 +165,7 @@ export default function NewRequestPage() {
     }
   }
 
-  const section = 'mt-2 mb-4'
+  const divider = 'pt-6 border-t border-nhs-border'
 
   return (
     <div className="max-w-2xl">
@@ -173,7 +175,7 @@ export default function NewRequestPage() {
       <ErrorSummary errors={errors} title="Your request could not be submitted" />
 
       <form onSubmit={handleSubmit} noValidate className={card}>
-        <h2 className={section}>Your details</h2>
+        <SectionHeading icon={User}>Your details</SectionHeading>
         <dl className="mb-8 grid grid-cols-[6rem_1fr] gap-y-1">
           <dt className="font-bold">Name</dt>
           <dd>{user?.name}</dd>
@@ -181,7 +183,7 @@ export default function NewRequestPage() {
           <dd>{user?.email}</dd>
         </dl>
 
-        <h2 className={section}>Budget</h2>
+        <SectionHeading icon={Wallet} className={divider}>Budget</SectionHeading>
         <TextField id="costCode" label="Cost code" hint="For example, MPFT-4410"
           value={form.costCode} onChange={(v) => update('costCode', v)} error={errors.costCode} />
         <TextField id="budgetHolderName" label="Budget holder name"
@@ -189,7 +191,7 @@ export default function NewRequestPage() {
         <TextField id="budgetHolderEmail" label="Budget holder email" type="email"
           value={form.budgetHolderEmail} onChange={(v) => update('budgetHolderEmail', v)} error={errors.budgetHolderEmail} />
 
-        <h2 className={section}>Location</h2>
+        <SectionHeading icon={MapPin} className={divider}>Location</SectionHeading>
         <SelectField id="regionId" label="Region" options={regions}
           value={form.regionId} onChange={changeRegion} error={errors.regionId} />
         <SelectField id="siteId" label="Site" options={sites} disabled={!form.regionId}
@@ -197,13 +199,13 @@ export default function NewRequestPage() {
         <SelectField id="buildingId" label="Building" options={buildings} disabled={!form.siteId}
           value={form.buildingId} onChange={(v) => update('buildingId', v)} error={errors.buildingId} />
 
-        <h2 className={section}>When (UK time)</h2>
+        <SectionHeading icon={CalendarClock} className={divider}>When (UK time)</SectionHeading>
         <TextField id="startLocal" label="Start date and time" type="datetime-local"
           value={form.startLocal} onChange={(v) => update('startLocal', v)} error={errors.startLocal} />
         <TextField id="endLocal" label="End date and time" type="datetime-local"
           value={form.endLocal} onChange={(v) => update('endLocal', v)} error={errors.endLocal} />
 
-        <h2 className={section}>Requirements</h2>
+        <SectionHeading icon={ClipboardCheck} className={divider}>Requirements</SectionHeading>
         <YesNoField id="sinkRequired" label="Do you need a sink?"
           value={form.sinkRequired} onChange={(v) => update('sinkRequired', v)} error={errors.sinkRequired} />
         <YesNoField id="clinicalCouchRequired" label="Do you need a clinical couch?"
@@ -222,7 +224,7 @@ export default function NewRequestPage() {
             className={input + (errors.additionalRequirements ? ' nhs-input-error' : '')} />
         </div>
 
-        <h2 className={section}>Terms and conditions</h2>
+        <SectionHeading icon={FileText} className={divider}>Terms and conditions</SectionHeading>
         <div className={'mb-8 ' + (errors.termsAccepted ? errorGroup : '')}>
           <p className="mb-4">
             Read the <Link to="/terms" className={link}>terms and conditions</Link> for using clinic space.

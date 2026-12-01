@@ -63,6 +63,40 @@ dotnet test
 
 In development, emails are not sent. They are written as `.eml` files to `src/ClinicSpace.Api/App_Data/emails/`; open one in Outlook or any mail client to see exactly what the requester would receive. Setting `Email:Mode` to `Smtp` (with `Email:Smtp:Host` etc.) sends real email instead.
 
+To see it working: sign in as the admin, accept or reject a request, then open the newest file in that folder.
+
+## Screenshots
+
+Captured from the running app using the demo accounts above.
+
+**Sign in**
+
+![Sign in page](docs/screenshots/01-sign-in.png)
+
+**Creating a request** (requester)
+
+| New request form | After submitting |
+|---|---|
+| ![New request form, filled in](docs/screenshots/02-new-request.png) | ![Request submitted confirmation](docs/screenshots/03-request-submitted.png) |
+
+**My requests and statuses** (requester)
+
+![My requests list showing Submitted, Accepted and Rejected requests](docs/screenshots/04-my-requests.png)
+
+**All requests** (administrator)
+
+![Administrator list of all requests with search, status filter and sort](docs/screenshots/05-admin-list.png)
+
+**Reviewing and accepting a request** (administrator)
+
+| Make a decision | After accepting |
+|---|---|
+| ![Decision panel with a comment](docs/screenshots/06-admin-decision.png) | ![Request accepted and requester emailed](docs/screenshots/07-admin-accepted.png) |
+
+**Email notification** (the `.eml` file written for that decision)
+
+![Acceptance email sent to the requester](docs/screenshots/08-email.png)
+
 ## Design and security
 
 - Business rules sit in a service layer; endpoints only deal with HTTP.
