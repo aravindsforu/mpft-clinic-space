@@ -82,4 +82,29 @@ See [docs/01-requirements-and-decisions.md](docs/01-requirements-and-decisions.m
 
 ## Use of AI
 
-I used Claude (an AI assistant from Anthropic) heavily in this exercise. It helped me plan the design and diagrams, explained React and Tailwind concepts that were new to me, and wrote the code, which was added in small steps with one commit per step (marked `Co-Authored-By: Claude`). I directed the work, chose the stack and the database, and ran and tested the result.
+I used Claude (an AI assistant from Anthropic) throughout this exercise.
+
+**Where it helped**
+
+- **Planning:** turning the brief into the requirements checklist, assumptions and design diagrams in [docs/](docs/).
+- **Learning:** explaining React, TypeScript and Tailwind, which were new to me (my background is .NET and SQL Server), and walking me through each step of the build.
+- **Code:** Claude wrote the code for both the API and the React front end. It was added in small steps, one commit per step; those commits are marked `Co-Authored-By: Claude`.
+
+**My decisions**
+
+- The stack: .NET 10 Minimal API, EF Core and SQL Server, to match what the team uses, with React + TypeScript for the front end.
+- SQL Server on my local instance rather than LocalDB, and emails written to `.eml` files rather than sent.
+- Which optional extras to include: admin search, filtering and sorting, audit timestamps and accessibility.
+
+**How I checked and changed the output**
+
+- I checked each requirement against the handout. For example, I confirmed that accepting the terms and conditions is required before submission, and that the app enforces it on the server as well as in the browser.
+- I ran the automated tests (31 passing), which cover sign-in, role-based access, validation and the accept/reject rules.
+- I used the app myself in the browser and inspected the data in SQL Server Management Studio.
+- Based on that testing, I asked for these changes:
+  - Restyled the interface to follow the NHS design system, with a clearer font.
+  - Disabled **Submit request** until the terms are accepted, and added a Back link on the terms page that keeps the answers already entered.
+  - Showed validation messages only next to each field, instead of repeating them in a list at the top, and gave the remaining error box (wrong password, server errors) a specific heading.
+  - Removed an unnecessary footer.
+
+I can explain the design, code and trade-offs in the solution, including the parts Claude wrote.
