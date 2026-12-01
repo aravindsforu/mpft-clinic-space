@@ -87,7 +87,9 @@ if (app.Configuration.GetValue("Database:MigrateOnStartup", false))
     using var scope = app.Services.CreateScope();
     await scope.ServiceProvider.GetRequiredService<ClinicSpaceDbContext>().Database.MigrateAsync();
     await scope.ServiceProvider.GetRequiredService<DatabaseSeeder>()
-        .SeedAsync(includeDemoUsers: app.Configuration.GetValue("Database:SeedDemoUsers", false));
+        .SeedAsync(
+            includeDemoUsers: app.Configuration.GetValue("Database:SeedDemoUsers", false),
+            includeSampleRequests: app.Configuration.GetValue("Database:SeedSampleRequests", false));
 }
 
 // ---- HTTP pipeline -----------------------------------------------------------

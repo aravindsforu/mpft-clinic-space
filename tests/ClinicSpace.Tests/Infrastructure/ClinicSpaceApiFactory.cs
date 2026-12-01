@@ -19,12 +19,17 @@ public class ClinicSpaceApiFactory : WebApplicationFactory<Program>
 
     public CapturingEmailSender Emails { get; } = new();
 
+    /// <summary>Only the sample-data test turns this on (see SampleDataFactory).</summary>
+    protected virtual bool SeedSampleRequests => false;
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:ClinicSpace", _connectionString);
         builder.UseSetting("Database:MigrateOnStartup", "true");
         builder.UseSetting("Database:SeedDemoUsers", "true");
+        // Tests start with no requests, so each test controls exactly what exists.
+        builder.UseSetting("Database:SeedSampleRequests", SeedSampleRequests ? "true" : "false");
         builder.UseSetting("Security:LoginAttemptsPerMinute", "1000");
 
         builder.ConfigureServices(services =>

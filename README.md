@@ -51,13 +51,22 @@ Migrations live in `src/ClinicSpace.Api/Data/Migrations`. To apply them by hand 
 
 All 14 users from the supplied data are loaded (4 admins, 10 requesters). Demo users are only seeded in Development.
 
+### Sample requests for testing
+
+In Development, the first run also loads **8 sample requests** so there is something to look at straight away: four Submitted, two Accepted and two Rejected (with the admin's reason), spread across six requesters and several regions. Booking dates are set relative to today, so they always look current.
+
+- Sign in as **riley.green@example.nhs.uk** to see three of them in **My requests** (one of each status).
+- Sign in as **pat.jones@example.nhs.uk** to see all eight, and accept or reject one of the Submitted ones to try the email.
+
+Samples are only added to a database with no requests in it, so they never mix with real data or get added twice. To turn them off, set `Database:SeedSampleRequests` to `false` in `appsettings.Development.json`. To start again from scratch, drop the `ClinicSpace` database and run the app.
+
 ## Tests
 
 ```powershell
 dotnet test
 ```
 
-31 tests. API tests start the app in memory with `WebApplicationFactory` and each test class uses its own temporary SQL Server database, which is deleted afterwards. Set `CLINICSPACE_TEST_SERVER` to point the tests at a different server.
+34 tests. API tests start the app in memory with `WebApplicationFactory` and each test class uses its own temporary SQL Server database, which is deleted afterwards. Set `CLINICSPACE_TEST_SERVER` to point the tests at a different server.
 
 ## Email
 
@@ -133,7 +142,7 @@ I used Claude (an AI assistant from Anthropic) throughout this exercise.
 **How I checked and changed the output**
 
 - I checked each requirement against the handout. For example, I confirmed that accepting the terms and conditions is required before submission, and that the app enforces it on the server as well as in the browser.
-- I ran the automated tests (31 passing), which cover sign-in, role-based access, validation and the accept/reject rules.
+- I ran the automated tests (34 passing), which cover sign-in, role-based access, validation and the accept/reject rules.
 - I used the app myself in the browser and inspected the data in SQL Server Management Studio.
 - Based on that testing, I asked for these changes:
   - Restyled the interface to follow the NHS design system, with a clearer font.

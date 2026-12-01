@@ -29,7 +29,7 @@ public class ServiceTests : IDisposable
     }
 
     private DatabaseSeeder Seeder() =>
-        new(_db, new PasswordHasher<User>(), NullLogger<DatabaseSeeder>.Instance);
+        new(_db, new PasswordHasher<User>(), TimeProvider.System, NullLogger<DatabaseSeeder>.Instance);
 
     [Fact]
     public async Task Seeder_loads_exercise_data_and_is_idempotent()
